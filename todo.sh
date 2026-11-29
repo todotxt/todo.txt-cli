@@ -660,9 +660,6 @@ TODOTXT_SIGIL_VALID_PATTERN=${TODOTXT_SIGIL_VALID_PATTERN:-[^ ]{1,\}}    # Limit
 TODOTXT_SIGIL_AFTER_PATTERN=${TODOTXT_SIGIL_AFTER_PATTERN:-}    # Allow any other non-whitespace entity after +project and @context; should be an optional match; example: \){0,1} to allow (with the corresponding TODOTXT_SIGIL_BEFORE_PATTERN) enclosing in parentheses.
 TODOTXT_METADATA_VALID_PATTERN=${TODOTXT_METADATA_VALID_PATTERN:-[^:[:space:]]{1,\}:[^[:space:]]{0,\}}    # Limit the valid characters (from the default one or more non-whitespace characters which are not colons, single colon, non-whitespace characters) for key:value metadata; example: [a-z]:[^[:space:]]{0,\} to only single-letter lowercase keys.
 
-# Export all TODOTXT_* variables and the HIDE_* flags
-export "${!TODOTXT_@}" "${!HIDE_@}"
-
 # Default color map
 export NONE=''
 export BLACK='\\033[0;30m'
@@ -738,6 +735,9 @@ fi
 
 # === SANITY CHECKS (thanks Karl!) ===
 [ -r "$TODOTXT_CFG_FILE" ] || dieWithHelp "$1" "Fatal Error: Cannot read configuration file ${TODOTXT_CFG_FILE:-${configFileLocations[0]}}"
+
+# Export all TODOTXT_* variables and the HIDE_* flags
+export "${!TODOTXT_@}" "${!HIDE_@}"
 
 # shellcheck source=./todo.cfg
 . "$TODOTXT_CFG_FILE"

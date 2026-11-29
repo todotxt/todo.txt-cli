@@ -106,4 +106,11 @@ custom action expirecheck in folder checker
 custom action outdatedcheck in folder checker
 EOF
 
+make_action testdriver-config-var '' 'echo received $TODOTXT_CFG_FILE'
+test_todo_session 'add-ons receive TODOTXT_CFG_FILE' <<EOF
+>>> todo.sh testdriver-config-var
+custom action testdriver-config-var
+received $PWD/todo.cfg
+EOF
+
 test_done

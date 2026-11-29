@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   instead ([#504])
 - Metadata highlighting now supports non-ASCII characters and enforces the
   standard's insistence on a single colon. ([#505])
+- The `TODOTXT_CFG_FILE` variable is now accessible to custom actions. ([#520])
 
 ## [2.14.0] - 2026-09-01
 
@@ -650,3 +651,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [#504]: https://github.com/todotxt/todo.txt-cli/pull/504
 [#505]: https://github.com/todotxt/todo.txt-cli/pull/505
 [#518]: https://github.com/todotxt/todo.txt-cli/pull/518
+[#520]: https://github.com/todotxt/todo.txt-cli/pull/520
