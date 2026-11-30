@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-11-30
+
 ### Added
 
 - Custom actions can now be in any subdir, not just `action/action` ([#495])
@@ -583,7 +585,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 <!-- markdownlint-disable-file MD024 -->
 
-[Unreleased]: https://github.com/todotxt/todo.txt-cli/compare/v2.14.0...HEAD
+[Unreleased]: https://github.com/todotxt/todo.txt-cli/compare/v2.15.0...HEAD
+[2.15.0]: https://github.com/todotxt/todo.txt-cli/compare/v2.14.0...v2.15.0
 [2.14.0]: https://github.com/todotxt/todo.txt-cli/compare/v2.13.0...v2.14.0
 [2.13.0]: https://github.com/todotxt/todo.txt-cli/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/todotxt/todo.txt-cli/compare/v2.11.0...v2.12.0
