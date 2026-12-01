@@ -49,10 +49,13 @@ help:                            ## list public targets
 	| column -t -s '	'
 	@echo
 
+.PHONY: FORCE
+FORCE:
+
 # Dynamically detect/generate version file as necessary
 # This file will define a variable called VERSION used in
 # both todo.sh and this Makefile.
-VERSION-FILE:
+VERSION-FILE: FORCE
 	@./GEN-VERSION-FILE
 -include VERSION-FILE
 
