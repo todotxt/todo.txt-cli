@@ -86,16 +86,18 @@ $(DISTNAME)/todo.sh: VERSION-FILE
 
 .PHONY: build
 build: $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
-	@echo '#!/usr/bin/env bash' > ./CLEAN-BUILD
-	@chmod +x ./CLEAN-BUILD
-	@echo 'PS4=; set -x' >> ./CLEAN-BUILD
+	@if [ ! -r ./CLEAN-BUILD ]; then \
+		printf '#!/usr/bin/env bash\nPS4=; set -x\n' > ./CLEAN-BUILD; \
+		chmod +x ./CLEAN-BUILD; \
+	fi
 	@echo 'rm -rf $(DISTNAME)' >> ./CLEAN-BUILD
 
 .PHONY: dist
 dist: build   ## create the compressed release files
-	@echo '#!/usr/bin/env bash' > ./CLEAN-DIST
-	@chmod +x ./CLEAN-DIST
-	@echo 'PS4=; set -x' >> ./CLEAN-DIST
+	@if [ ! -r ./CLEAN-DIST ]; then \
+		printf '#!/usr/bin/env bash\nPS4=; set -x\n' > ./CLEAN-DIST; \
+		chmod +x ./CLEAN-DIST; \
+	fi
 	tar cf $(DISTNAME).tar $(DISTNAME)
 	gzip -f -9 $(DISTNAME).tar
 	@echo 'rm -f $(DISTNAME).tar.gz' >> ./CLEAN-DIST
