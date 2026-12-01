@@ -84,9 +84,11 @@ $(DISTNAME)/todo.sh: VERSION-FILE
 	sed -e 's/.*@DEV_VERSION@.*/VERSION="'$(VERSION)'"/' todo.sh > $(DISTNAME)/todo.sh
 	chmod +x $(DISTNAME)/todo.sh
 
-.PHONY: build
-build: $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
+CLEAN-BUILD: $(DISTNAME)
 	@echo 'rm -rf $(DISTNAME)' >> ./CLEAN-BUILD
+
+.PHONY: build
+build: CLEAN-BUILD $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
 
 .PHONY: dist
 dist: build   ## create the compressed release files
