@@ -49,10 +49,13 @@ help:                            ## list public targets
 	| column -t -s '	'
 	@echo
 
+.PHONY: FORCE
+FORCE:
+
 # Dynamically detect/generate version file as necessary
 # This file will define a variable called VERSION used in
 # both todo.sh and this Makefile.
-VERSION-FILE:
+VERSION-FILE: FORCE
 	@./GEN-VERSION-FILE
 -include VERSION-FILE
 
@@ -81,20 +84,27 @@ $(DISTNAME)/todo.sh: VERSION-FILE
 	sed -e 's/.*@DEV_VERSION@.*/VERSION="'$(VERSION)'"/' todo.sh > $(DISTNAME)/todo.sh
 	chmod +x $(DISTNAME)/todo.sh
 
+CLEAN-BUILD: $(DISTNAME)
+	@echo 'rm -rf $(DISTNAME)' >> ./CLEAN-BUILD
+
 .PHONY: build
-build: $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
+build: CLEAN-BUILD $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
 
 .PHONY: dist
 dist: build   ## create the compressed release files
 	tar cf $(DISTNAME).tar $(DISTNAME)
 	gzip -f -9 $(DISTNAME).tar
+	@echo 'rm -f $(DISTNAME).tar.gz' >> ./CLEAN-DIST
 	zip -r -9 $(DISTNAME).zip $(DISTNAME)
+	@echo 'rm -f $(DISTNAME).zip' >> ./CLEAN-DIST
 	rm -r $(DISTNAME)
 
 .PHONY: clean
 clean: test-pre-clean VERSION-FILE   ## remove dist directory and all release files
-	rm -rf $(DISTNAME)
-	rm -f $(DISTNAME).tar.gz $(DISTNAME).zip
+	@if [ -r ./CLEAN-BUILD -o -r ./CLEAN-DIST ]; then \
+		cat ./CLEAN-BUILD ./CLEAN-DIST 2>/dev/null | sort -u | PS4='' $(SHELL) -x -; \
+		rm -f ./CLEAN-BUILD ./CLEAN-DIST; \
+	fi
 
 .PHONY: install
 install: build installdirs   ## local package install

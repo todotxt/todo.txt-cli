@@ -97,7 +97,8 @@ jobs:
     - run: make
     - run: make test
     - run: make -B doc
-    - run: |
+    - name: Check that the build does not modify files or create untracked files
+      run: |
         modifiedFiles=$(git status --porcelain --untracked-files=no)
         if [ -n "$modifiedFiles" ]; then
           printf >&2 'ERROR: The following checked-in files were modified during the build:\n%s\n' "$modifiedFiles"
@@ -115,3 +116,15 @@ jobs:
     - run: $SUDO make install
     - run: $SUDO make uninstall
     - run: $SUDO make clean
+    - name: Check that clean leaves no files behind
+      run: |
+        modifiedFiles=$(git status --porcelain --untracked-files=no)
+        if [ -n "$modifiedFiles" ]; then
+          printf >&2 'ERROR: The following checked-in files were modified during CI:\n%s\n' "$modifiedFiles"
+          exit 1
+        fi
+        untrackedFiles=$(git ls-files --others --exclude-standard)
+        if [ -n "$untrackedFiles" ]; then
+          printf >&2 'ERROR: The following files were left behind by CI:\n%s\n' "$untrackedFiles"
+          exit 1
+        fi
