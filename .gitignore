@@ -1,3 +1,4 @@
+CLEAN-FILES
 VERSION-FILE
 tests/test-results
 tests/trash\ directory.*

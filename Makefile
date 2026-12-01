@@ -86,18 +86,23 @@ $(DISTNAME)/todo.sh: VERSION-FILE
 
 .PHONY: build
 build: $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
+	echo '#!/usr/bin/env bash' > ./CLEAN-FILES
+	echo 'rm -rf $(DISTNAME)' >> ./CLEAN-FILES
+	chmod +x ./CLEAN-FILES
 
 .PHONY: dist
 dist: build   ## create the compressed release files
 	tar cf $(DISTNAME).tar $(DISTNAME)
 	gzip -f -9 $(DISTNAME).tar
+	echo 'rm -f $(DISTNAME).tar.gz' >> ./CLEAN-FILES
 	zip -r -9 $(DISTNAME).zip $(DISTNAME)
+	echo 'rm -f $(DISTNAME).zip' >> ./CLEAN-FILES
 	rm -r $(DISTNAME)
 
 .PHONY: clean
 clean: test-pre-clean VERSION-FILE   ## remove dist directory and all release files
-	rm -rf $(DISTNAME)
-	rm -f $(DISTNAME).tar.gz $(DISTNAME).zip
+	[ ! -x ./CLEAN-FILES ] || ./CLEAN-FILES
+	rm -f ./CLEAN-FILES
 
 .PHONY: install
 install: build installdirs   ## local package install
