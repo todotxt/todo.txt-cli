@@ -86,24 +86,28 @@ $(DISTNAME)/todo.sh: VERSION-FILE
 
 .PHONY: build
 build: $(DISTNAME) $(DISTFILES) USAGE.md  ## create the dist directory and files
-	@echo '#!/usr/bin/env bash' > ./CLEAN-FILES
-	@echo 'PS4=; set -x' >> ./CLEAN-FILES
-	@echo 'rm -rf $(DISTNAME)' >> ./CLEAN-FILES
-	@chmod +x ./CLEAN-FILES
+	@echo '#!/usr/bin/env bash' > ./CLEAN-BUILD
+	@chmod +x ./CLEAN-BUILD
+	@echo 'PS4=; set -x' >> ./CLEAN-BUILD
+	@echo 'rm -rf $(DISTNAME)' >> ./CLEAN-BUILD
 
 .PHONY: dist
 dist: build   ## create the compressed release files
+	@echo '#!/usr/bin/env bash' > ./CLEAN-DIST
+	@chmod +x ./CLEAN-DIST
+	@echo 'PS4=; set -x' >> ./CLEAN-DIST
 	tar cf $(DISTNAME).tar $(DISTNAME)
 	gzip -f -9 $(DISTNAME).tar
-	@echo 'rm -f $(DISTNAME).tar.gz' >> ./CLEAN-FILES
+	@echo 'rm -f $(DISTNAME).tar.gz' >> ./CLEAN-DIST
 	zip -r -9 $(DISTNAME).zip $(DISTNAME)
-	@echo 'rm -f $(DISTNAME).zip' >> ./CLEAN-FILES
+	@echo 'rm -f $(DISTNAME).zip' >> ./CLEAN-DIST
 	rm -r $(DISTNAME)
 
 .PHONY: clean
 clean: test-pre-clean VERSION-FILE   ## remove dist directory and all release files
-	@[ ! -x ./CLEAN-FILES ] || ./CLEAN-FILES
-	@rm -f ./CLEAN-FILES
+	@[ ! -x ./CLEAN-BUILD ] || ./CLEAN-BUILD
+	@[ ! -x ./CLEAN-DIST ] || ./CLEAN-DIST
+	@rm -f ./CLEAN-BUILD ./CLEAN-DIST
 
 .PHONY: install
 install: build installdirs   ## local package install

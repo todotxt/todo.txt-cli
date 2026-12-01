@@ -1,4 +1,5 @@
-CLEAN-FILES
+CLEAN-BUILD
+CLEAN-DIST
 VERSION-FILE
 tests/test-results
 tests/trash\ directory.*
