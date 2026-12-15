@@ -101,8 +101,8 @@ See [CHANGELOG.md][CHANGELOG]
   chat with interested users about todo.txt in general
 - [Reddit](https://www.reddit.com/r/todotxt/):
   posts and discussions around the todo.txt philosophy and tools
-- [Twitter](https://twitter.com/todotxt):
-  official announcements and news
+- ~~[Twitter](https://twitter.com/todotxt):
+  official announcements and news~~ (retired in 2017)
 
 ## Contributing
 
