@@ -1322,12 +1322,14 @@ case $action in
             die "TODO: No tasks were deleted."
         fi
     else
+        # TERM is literal text; escape the characters that are special to sed.
+        literalTerm="$(printf '%s\n' "$3" | sed -e 's|[][\/$*.^]|\\&|g')"
         sed -i.bak \
-            -e "${item}s/^\((.) \)\{0,1\} *$3 */\1/g" \
-            -e "${item}s/ *$3 *\$//g" \
-            -e "${item}s/  *$3 */ /g" \
-            -e "${item}s/ *$3  */ /g" \
-            -e "${item}s/$3//g" \
+            -e "${item}s/^\((.) \)\{0,1\} *$literalTerm */\1/g" \
+            -e "${item}s/ *$literalTerm *\$//g" \
+            -e "${item}s/  *$literalTerm */ /g" \
+            -e "${item}s/ *$literalTerm  */ /g" \
+            -e "${item}s/$literalTerm//g" \
             "$TODO_FILE"
         getNewtodo "$item"
         if [ "$todo" = "$newtodo" ]; then
