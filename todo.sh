@@ -651,7 +651,7 @@ TODOTXT_DATE_FORMAT_PATTERN=${TODOTXT_DATE_FORMAT_PATTERN:-'[0-9]{4}-[0-9]{2}-[0
 TODOTXT_DATE_ON_ADD=${TODOTXT_DATE_ON_ADD:-0}
 TODOTXT_PRIORITY_ON_ADD=${TODOTXT_PRIORITY_ON_ADD:-}
 TODOTXT_DEFAULT_ACTION=${TODOTXT_DEFAULT_ACTION:-}
-TODOTXT_SORT_COMMAND=${TODOTXT_SORT_COMMAND:-env LC_COLLATE=C sort -f -k2}
+TODOTXT_SORT_COMMAND=${TODOTXT_SORT_COMMAND:-_sortByPriority}
 TODOTXT_DISABLE_FILTER=${TODOTXT_DISABLE_FILTER:-}
 TODOTXT_FINAL_FILTER=${TODOTXT_FINAL_FILTER:-cat}
 TODOTXT_GLOBAL_CFG_FILE=${TODOTXT_GLOBAL_CFG_FILE:-/etc/todo/config}
@@ -928,6 +928,15 @@ getPadding()
     printf %s ${#LINES}
 }
 export -f getPadding
+
+_sortByPriority()
+{
+    # Sort explicit priorities first, then use the original task text as the key.
+    awk '{ print ($0 ~ /^[0-9]+ \([A-Z]\) / ? 0 : 1), $0 }' \
+        | LC_COLLATE=C sort -f -k1,1 -k3 \
+        | sed 's/^[^ ]* //'
+}
+export -f _sortByPriority
 
 _format()
 {

@@ -831,4 +831,43 @@ test_todo_session 'check that blank lines are ignored for blank lines whose ID b
 TODO: 8 of 8 tasks shown
 EOF
 
+cat > todo.txt <<EOF
+(A) high priority task
+(B) medium priority task
+"funny" task
+Another task
+(A) "funny" priority task
+# ordinary task
+(Z) lowest priority task
+(a) lowercase
+(A)missing space
+EOF
+
+test_todo_session 'explicit priorities sort before punctuation in ordinary tasks' <<EOF
+>>> todo.sh -p ls
+5 (A) "funny" priority task
+1 (A) high priority task
+2 (B) medium priority task
+7 (Z) lowest priority task
+3 "funny" task
+6 # ordinary task
+8 (a) lowercase
+9 (A)missing space
+4 Another task
+--
+TODO: 9 of 9 tasks shown
+
+>>> todo.sh -p ls funny
+5 (A) "funny" priority task
+3 "funny" task
+--
+TODO: 2 of 9 tasks shown
+
+>>> TODOTXT_SORT_COMMAND=cat todo.sh -p ls funny
+3 "funny" task
+5 (A) "funny" priority task
+--
+TODO: 2 of 9 tasks shown
+EOF
+
 test_done
