@@ -97,9 +97,9 @@ $ complete -F _todo t
 #### From sources
 
 ```shell
-make
-make install
-make test
+$ make
+$ make test
+$ sudo make install
 ```
 
 *NOTE:* Makefile defaults to several default paths for installed files.
@@ -181,3 +181,4 @@ GNU General Public License v3.0 © [todo.txt org][github]
 [CHANGELOG]: ./CHANGELOG.md
 [CODE_OF_CONDUCT]: https://github.com/todotxt/.github/blob/HEAD/CODE_OF_CONDUCT.md
 [CONTRIBUTING]: .github/CONTRIBUTING.md
+<!-- markdownlint-disable-file MD014 -->
