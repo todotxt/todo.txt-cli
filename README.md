@@ -67,7 +67,7 @@ $ chmod +x todo.sh
 
 Type `todo.sh` to see the usage message. If the directory you installed to
 isn't in `PATH`, you need to either add it there or use the full
-`/path/to/todo.sh` every time.
+`~/path/to/todo.sh` every time.
 To start adding tasks, type `todo.sh add "My new task"`
 
 Install the (optional) Bash completion, either system-wide, for all users:
@@ -76,10 +76,11 @@ Install the (optional) Bash completion, either system-wide, for all users:
 $ sudo cp todo_completion /etc/bash_completion.d/todo
 ```
 
-*or* put it somewhere in your home directory and source it from your `.bashrc`:
+*or* keep it where you extracted it in your home directory and source it from
+your `.bashrc`:
 
 ```shell
-$ source todo_completion
+$ source ~/path/to/todo_completion
 ```
 
 Now you can type `$ todo.sh ad<Tab>` and Bash will autocomplete the action to
