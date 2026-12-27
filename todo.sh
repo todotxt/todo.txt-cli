@@ -843,7 +843,7 @@ _addto()
         newtodo=$(echo "$newtodo" | sed -e 's|^\(([A-Z]) \)\{0,1\}|\1'"$input |")
     fi
     if [[ -n "$TODOTXT_PRIORITY_ON_ADD" ]] && [[ "$newtodo" != \([A-Z]\)\ * ]]; then
-        newtodo=$(echo -n "($TODOTXT_PRIORITY_ON_ADD) "; echo "$newtodo")
+        newtodo="(${TODOTXT_PRIORITY_ON_ADD}) $newtodo"
     fi
     fixMissingEndOfLine "$file"
     echo "$newtodo" >> "$file"
