@@ -933,8 +933,8 @@ _sortByPriority()
 {
     # Sort explicit priorities first, then use the original task text as the key.
     awk '{ print ($0 ~ /^[0-9]+ \([A-Z]\) / ? 0 : 1), $0 }' \
-        | env LC_COLLATE=C sort -f -k1,1 -k3 \
-        | cut -d ' ' -f2-
+        | LC_COLLATE=C sort -f -k1,1 -k3 \
+        | sed 's/^[^ ]* //'
 }
 export -f _sortByPriority
 
