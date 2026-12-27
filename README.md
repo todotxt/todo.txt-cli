@@ -31,6 +31,10 @@ $ cp -n $(brew --prefix)/opt/todo-txt/todo.cfg ~/.todo.cfg
 
 ### Linux
 
+#### Arch Linux
+
+[Package todotxt in AUR](https://aur.archlinux.org/packages/todotxt/)
+
 #### From command line
 
 ```shell
@@ -50,10 +54,6 @@ Adjust to your system:
 # Note: Showcasing config overrides for legacy locations; NOT recommended!
 make install CONFIG_DIR=/etc INSTALL_DIR=/usr/bin BASH_COMPLETION=/etc/bash_completion.d
 ```
-
-#### Arch Linux
-
-[Package todotxt in AUR](https://aur.archlinux.org/packages/todotxt/)
 
 ## Configuration
 
