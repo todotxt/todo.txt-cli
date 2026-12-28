@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - Tasks with no priority sort before prioritized tasks if they start with ASCII
   char before `(` ([#526])
+- `del NR TERM` fails if `TERM` contains a slash ([#529])
 
 ## [2.15.0] - 2026-11-30
 
@@ -661,3 +662,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [#518]: https://github.com/todotxt/todo.txt-cli/pull/518
 [#520]: https://github.com/todotxt/todo.txt-cli/pull/520
 [#526]: https://github.com/todotxt/todo.txt-cli/pull/526
+[#529]: https://github.com/todotxt/todo.txt-cli/pull/529
