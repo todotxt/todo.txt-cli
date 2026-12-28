@@ -226,6 +226,11 @@ actionsHelp()
       When preceded by a minus sign (i.e. -TERM), the selection is inverted;
       i.e. all tasks that contain TERM(s) are hidden.
 
+    [TERM]
+      TERM is a grep-style basic regular expression; for literal matching,
+      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
+      TERM in single quotes, or use double backslashes and extra shell-quoting.
+
     DEST
       Destination file (no path, must be located in the todo.txt directory, with
       .txt file extension, e.g. done.txt)
