@@ -182,9 +182,9 @@ EOF
 
 cat > todo.txt <<'EOF'
 (B) read http://example.com/a.html and/or +flowers @outside
-buy 3.5 or 315 roses [x] for $5 * 2 at C:\garden ^top
+water 1/2 of the roses due:2026-05-01 [x] a/b
 EOF
-test_todo_session 'del TERM with special characters' <<'EOF'
+test_todo_session 'del TERM with slashes' <<'EOF'
 >>> todo.sh del 1 http://example.com/a.html
 1 (B) read http://example.com/a.html and/or +flowers @outside
 TODO: Removed 'http://example.com/a.html' from task.
@@ -195,40 +195,32 @@ TODO: Removed 'http://example.com/a.html' from task.
 TODO: Removed 'and/or' from task.
 1 (B) read +flowers @outside
 
->>> todo.sh del 1 '(B)'
+>>> todo.sh del 1 nor/and
 1 (B) read +flowers @outside
-TODO: Removed '(B)' from task.
-1 read +flowers @outside
-
->>> todo.sh del 2 3.5
-2 buy 3.5 or 315 roses [x] for $5 * 2 at C:\garden ^top
-TODO: Removed '3.5' from task.
-2 buy or 315 roses [x] for $5 * 2 at C:\garden ^top
-
->>> todo.sh del 2 '[x]'
-2 buy or 315 roses [x] for $5 * 2 at C:\garden ^top
-TODO: Removed '[x]' from task.
-2 buy or 315 roses for $5 * 2 at C:\garden ^top
-
->>> todo.sh del 2 '$5 *'
-2 buy or 315 roses for $5 * 2 at C:\garden ^top
-TODO: Removed '$5 *' from task.
-2 buy or 315 roses for 2 at C:\garden ^top
-
->>> todo.sh del 2 'C:\garden'
-2 buy or 315 roses for 2 at C:\garden ^top
-TODO: Removed 'C:\garden' from task.
-2 buy or 315 roses for 2 at ^top
-
->>> todo.sh del 2 '^top'
-2 buy or 315 roses for 2 at ^top
-TODO: Removed '^top' from task.
-2 buy or 315 roses for 2 at
-
->>> todo.sh del 2 'b.y'
-2 buy or 315 roses for 2 at
-TODO: 'b.y' not found; no removal done.
+TODO: 'nor/and' not found; no removal done.
 === 1
+
+>>> todo.sh del 2 '1\/2 of'
+2 water 1/2 of the roses due:2026-05-01 [x] a/b
+TODO: Removed '1\/2 of' from task.
+2 water the roses due:2026-05-01 [x] a/b
+EOF
+
+test_todo_session 'del TERM as a regular expression' <<'EOF'
+>>> todo.sh del 2 'due:[0-9-]*'
+2 water the roses due:2026-05-01 [x] a/b
+TODO: Removed 'due:[0-9-]*' from task.
+2 water the roses [x] a/b
+
+>>> todo.sh del 2 '\[x\]'
+2 water the roses [x] a/b
+TODO: Removed '\[x\]' from task.
+2 water the roses a/b
+
+>>> todo.sh del 2 './.'
+2 water the roses a/b
+TODO: Removed './.' from task.
+2 water the roses
 EOF
 
 cat > todo.txt <<EOF
