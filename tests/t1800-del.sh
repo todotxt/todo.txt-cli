@@ -180,6 +180,75 @@ TODO: Removed 'sell' from task.
 1 (B) +flowers
 EOF
 
+cat > todo.txt <<'EOF'
+(B) read http://example.com/a.html and/or +flowers @outside
+water 1/2 of the roses due:2026-05-01 [x] a/b
+tabs should look like \\ /foo\/bar\/baz\ in the UI
+EOF
+test_todo_session 'del TERM with slashes and backslashes' <<'EOF'
+>>> todo.sh del 1 http://example.com/a.html
+1 (B) read http://example.com/a.html and/or +flowers @outside
+TODO: Removed 'http://example.com/a.html' from task.
+1 (B) read and/or +flowers @outside
+
+>>> todo.sh del 1 and/or
+1 (B) read and/or +flowers @outside
+TODO: Removed 'and/or' from task.
+1 (B) read +flowers @outside
+
+>>> todo.sh del 1 nor/and
+1 (B) read +flowers @outside
+TODO: 'nor/and' not found; no removal done.
+=== 1
+
+>>> todo.sh del 2 '1\/2 of'
+2 water 1/2 of the roses due:2026-05-01 [x] a/b
+TODO: Removed '1\/2 of' from task.
+2 water the roses due:2026-05-01 [x] a/b
+
+>>> todo.sh del 3 '\\/bar'
+3 tabs should look like \\ /foo\/bar\/baz\ in the UI
+TODO: Removed '\\/bar' from task.
+3 tabs should look like \\ /foo\/baz\ in the UI
+
+>>> todo.sh del 3 '\\\\\\'
+3 tabs should look like \\ /foo\/baz\ in the UI
+TODO: '\\\\\\' not found; no removal done.
+=== 1
+
+>>> todo.sh del 3 '\\\\'
+3 tabs should look like \\ /foo\/baz\ in the UI
+TODO: Removed '\\\\' from task.
+3 tabs should look like /foo\/baz\ in the UI
+EOF
+
+test_todo_session 'del TERM as a regular expression' <<'EOF'
+>>> todo.sh del 2 'due:[0-9-]*'
+2 water the roses due:2026-05-01 [x] a/b
+TODO: Removed 'due:[0-9-]*' from task.
+2 water the roses [x] a/b
+
+>>> todo.sh del 2 '\[x\]'
+2 water the roses [x] a/b
+TODO: Removed '\[x\]' from task.
+2 water the roses a/b
+
+>>> todo.sh del 2 './.'
+2 water the roses a/b
+TODO: Removed './.' from task.
+2 water the roses
+EOF
+
+cat > todo.txt <<'EOF'
+copy C:\temp/a
+EOF
+test_todo_session 'del TERM with a slash in a bracket expression' <<'EOF'
+>>> todo.sh del 1 'C:[^/]*'
+1 copy C:\temp/a
+TODO: Removed 'C:[^/]*' from task.
+1 copy /a
+EOF
+
 cat > todo.txt <<EOF
 (B) smell the uppercase Roses +flowers @outside
 (A) notice the sunflowers
