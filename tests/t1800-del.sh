@@ -183,8 +183,9 @@ EOF
 cat > todo.txt <<'EOF'
 (B) read http://example.com/a.html and/or +flowers @outside
 water 1/2 of the roses due:2026-05-01 [x] a/b
+tabs should look like \\ /foo\/bar\/baz\ in the UI
 EOF
-test_todo_session 'del TERM with slashes' <<'EOF'
+test_todo_session 'del TERM with slashes and backslashes' <<'EOF'
 >>> todo.sh del 1 http://example.com/a.html
 1 (B) read http://example.com/a.html and/or +flowers @outside
 TODO: Removed 'http://example.com/a.html' from task.
@@ -204,6 +205,21 @@ TODO: 'nor/and' not found; no removal done.
 2 water 1/2 of the roses due:2026-05-01 [x] a/b
 TODO: Removed '1\/2 of' from task.
 2 water the roses due:2026-05-01 [x] a/b
+
+>>> todo.sh del 3 '\\/bar'
+3 tabs should look like \\ /foo\/bar\/baz\ in the UI
+TODO: Removed '\\/bar' from task.
+3 tabs should look like \\ /foo\/baz\ in the UI
+
+>>> todo.sh del 3 '\\\\\\'
+3 tabs should look like \\ /foo\/baz\ in the UI
+TODO: '\\\\\\' not found; no removal done.
+=== 1
+
+>>> todo.sh del 3 '\\\\'
+3 tabs should look like \\ /foo\/baz\ in the UI
+TODO: Removed '\\\\' from task.
+3 tabs should look like /foo\/baz\ in the UI
 EOF
 
 test_todo_session 'del TERM as a regular expression' <<'EOF'
