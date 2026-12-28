@@ -1322,15 +1322,15 @@ case $action in
             die "TODO: No tasks were deleted."
         fi
     else
-        # TERM is a regular expression; only escape the "/" separator (unless
-        # that has already been done).
-        term="$(printf '%s\n' "$3" | sed -e 's|\\/|/|g' -e 's|/|\\/|g')"
+        # TERM is a regular expression. A control character as the separator
+        # means that nothing in it has to be escaped.
+        sep=$'\037'
         sed -i.bak \
-            -e "${item}s/^\((.) \)\{0,1\} *$term */\1/g" \
-            -e "${item}s/ *$term *\$//g" \
-            -e "${item}s/  *$term */ /g" \
-            -e "${item}s/ *$term  */ /g" \
-            -e "${item}s/$term//g" \
+            -e "${item}s${sep}^\((.) \)\{0,1\} *$3 *${sep}\1${sep}g" \
+            -e "${item}s${sep} *$3 *\$${sep}${sep}g" \
+            -e "${item}s${sep}  *$3 *${sep} ${sep}g" \
+            -e "${item}s${sep} *$3  *${sep} ${sep}g" \
+            -e "${item}s${sep}$3${sep}${sep}g" \
             "$TODO_FILE"
         getNewtodo "$item"
         if [ "$todo" = "$newtodo" ]; then

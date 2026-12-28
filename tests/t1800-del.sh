@@ -223,6 +223,16 @@ TODO: Removed './.' from task.
 2 water the roses
 EOF
 
+cat > todo.txt <<'EOF'
+copy C:\temp/a
+EOF
+test_todo_session 'del TERM with a slash in a bracket expression' <<'EOF'
+>>> todo.sh del 1 'C:[^/]*'
+1 copy C:\temp/a
+TODO: Removed 'C:[^/]*' from task.
+1 copy /a
+EOF
+
 cat > todo.txt <<EOF
 (B) smell the uppercase Roses +flowers @outside
 (A) notice the sunflowers
