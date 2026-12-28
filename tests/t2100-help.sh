@@ -14,6 +14,7 @@ test_todo_session 'help output' <<EOF
 >>> todo.sh help | sed '/^  [A-Z]/!d'
   $TODOTXT_ONELINE_USAGE
   Options:
+  Syntax:
   Built-in Actions:
 EOF
 
@@ -21,6 +22,7 @@ test_todo_session 'verbose help output' <<EOF
 >>> todo.sh -v help | sed '/^  [A-Z]/!d'
   $TODOTXT_ONELINE_USAGE
   Options:
+  Syntax:
   Built-in Actions:
 EOF
 
@@ -29,6 +31,7 @@ test_todo_session 'very verbose help output' <<EOF
   $TODOTXT_ONELINE_USAGE
   Options:
   Environment variables:
+  Syntax:
   Built-in Actions:
 EOF
 # editorconfig-checker-enable
@@ -47,6 +50,7 @@ test_todo_session 'help output with custom action' <<EOF
 >>> todo.sh -v help | sed '/^  [A-Z]/!d'
   $TODOTXT_ONELINE_USAGE
   Options:
+  Syntax:
   Built-in Actions:
   Add-on Actions:
 EOF
