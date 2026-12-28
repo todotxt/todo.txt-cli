@@ -253,6 +253,24 @@ metadata
 
 ## Syntax
 
+### NR
+
+```shell
+$ todo.sh NR
+```
+
+A task number (e.g. 42), referencing the line number in the todo.txt file.
+
+
+### PRIORITY
+
+```shell
+$ todo.sh PRIORITY
+```
+
+Signifies the importance of a task; it must be a letter between A and Z.
+
+
 ### [[-]TERM...]
 
 ```shell
@@ -267,6 +285,26 @@ contain any TERM (logical OR), use
 'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
 When preceded by a minus sign (i.e. -TERM), the selection is inverted;
 i.e. all tasks that contain TERM(s) are hidden.
+
+
+### DEST
+
+```shell
+$ todo.sh DEST
+```
+
+Destination file (no path, must be located in the todo.txt directory, with
+.txt file extension, e.g. done.txt)
+
+
+### SRC
+
+```shell
+$ todo.sh SRC
+```
+
+Source file (no path, must be located in the todo.txt directory, with
+.txt file extension, e.g. done.txt)
 
 ## Built-in Actions
 

@@ -210,6 +210,12 @@ actionsHelp()
     # editorconfig-checker-disable
     cat <<EndActionsHelp
   Syntax:
+    NR
+      A task number (e.g. 42), referencing the line number in the todo.txt file.
+
+    PRIORITY
+      Signifies the importance of a task; it must be a letter between A and Z.
+
     [[-]TERM...]
       TERM(s) are grep-style basic regular expressions; for literal matching,
       put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
@@ -219,6 +225,14 @@ actionsHelp()
       'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
       When preceded by a minus sign (i.e. -TERM), the selection is inverted;
       i.e. all tasks that contain TERM(s) are hidden.
+
+    DEST
+      Destination file (no path, must be located in the todo.txt directory, with
+      .txt file extension, e.g. done.txt)
+
+    SRC
+      Source file (no path, must be located in the todo.txt directory, with
+      .txt file extension, e.g. done.txt)
 
   Built-in Actions:
     add "(B) THING I NEED TO DO +project @context"
