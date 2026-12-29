@@ -1321,7 +1321,6 @@ case $action in
     ;;
 
 "del" | "rm")
-    # replace deleted line with a blank line when TODOTXT_PRESERVE_LINE_NUMBERS is 1
     errmsg="usage: $TODO_SH del NR [TERM]"
     item=$2
     getTodo "$item"
