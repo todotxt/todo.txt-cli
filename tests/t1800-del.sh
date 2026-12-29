@@ -204,6 +204,14 @@ usage: todo.sh del NR [TERM...]
 === 1
 EOF
 
+[ "$(echo A | sed 's/A\|B/X/')" = "X" ] \
+    && test_todo_session 'del TERM with alternatives' <<'EOF'
+>>> todo.sh del 3 'green\|blue\|red'
+3 (C) stop at the red yellow green lights
+TODO: Removed 'green\|blue\|red' from task.
+3 (C) stop at the yellow lights
+EOF
+
 
 cat > todo.txt <<'EOF'
 (B) read http://example.com/a.html and/or +flowers @outside

@@ -142,6 +142,14 @@ test_todo_session 'filtering multiple TERMs' <<'EOF'
 TODO: 1 of 3 tasks shown
 EOF
 
+test_todo_session 'filtering alternatives' <<'EOF'
+>>> todo.sh ls 'first\|third\|fifth'
+2 aaa zzz this line should be first.
+1 ccc xxx this line should be third.
+--
+TODO: 2 of 3 tasks shown
+EOF
+
 #
 # check the filtering of TERM containing characters that are special to the
 # shell, like variables, quotes, and multiple subsequent spaces.
