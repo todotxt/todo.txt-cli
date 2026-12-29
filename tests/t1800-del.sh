@@ -4,11 +4,9 @@ test_description='basic del functionality
 '
 . ./test-lib.sh
 
-SPACE=' '
-
 test_todo_session 'del usage' <<EOF
 >>> todo.sh del B
-usage: todo.sh del NR [TERM]
+usage: todo.sh del NR [TERM...]
 === 1
 EOF
 
@@ -179,6 +177,24 @@ TODO: Removed '@outside' from task.
 TODO: Removed 'sell' from task.
 1 (B) +flowers
 EOF
+
+cat > todo.txt <<EOF
+(B) smell the uppercase Roses +flowers @outside
+(A) notice the sunflowers
+(C) stop
+EOF
+test_todo_session 'del multiple TERMs' <<'EOF'
+>>> todo.sh del 1 Roses @outside
+1 (B) smell the uppercase Roses +flowers @outside
+TODO: Removed 'Roses' and '@outside' from task.
+1 (B) smell the uppercase +flowers
+
+>>> todo.sh del 2 sunflowers '(A)' the
+2 (A) notice the sunflowers
+TODO: Removed 'sunflowers' and '(A)' and 'the' from task.
+2 notice
+EOF
+
 
 cat > todo.txt <<'EOF'
 (B) read http://example.com/a.html and/or +flowers @outside

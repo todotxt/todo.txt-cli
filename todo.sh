@@ -73,7 +73,7 @@ shorthelp()
     archive
     command [ACTIONS]
     deduplicate
-    del|rm NR [TERM]
+    del|rm NR [TERM...]
     depri|dp NR [NR ...]
     done|do NR [NR ...]
     help [ACTION...]
@@ -216,20 +216,17 @@ actionsHelp()
     PRIORITY
       Signifies the importance of a task; it must be a letter between A and Z.
 
-    [[-]TERM...]
+    TERM...
       TERM(s) are grep-style basic regular expressions; for literal matching,
       put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
       TERM in single quotes, or use double backslashes and extra shell-quoting.
       Each task must match all TERM(s) (logical AND); to select tasks that
       contain any TERM (logical OR), use
       'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
-      When preceded by a minus sign (i.e. -TERM), the selection is inverted;
-      i.e. all tasks that contain TERM(s) are hidden.
 
-    [TERM]
-      TERM is a grep-style basic regular expression; for literal matching,
-      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
-      TERM in single quotes, or use double backslashes and extra shell-quoting.
+    [-]TERM...
+      Like above, but when preceded by a minus sign (i.e. -TERM), the selection
+      is inverted; i.e. all tasks that contain TERM(s) are hidden.
 
     DEST
       Destination file (no path, must be located in the todo.txt directory, with
@@ -271,10 +268,10 @@ actionsHelp()
     deduplicate
       Removes duplicate lines from todo.txt.
 
-    del NR [TERM]
-    rm NR [TERM]
+    del NR [TERM...]
+    rm NR [TERM...]
       Deletes the task on line NR in todo.txt.
-      If TERM specified, deletes only TERM from the task.
+      If TERM specified, deletes only TERM(s) from the task.
 
     depri NR [NR ...]
     dp NR [NR ...]
@@ -1321,11 +1318,12 @@ case $action in
     ;;
 
 "del" | "rm")
-    errmsg="usage: $TODO_SH del NR [TERM]"
-    item=$2
+    errmsg="usage: $TODO_SH del NR [TERM...]"
+    shift
+    item=$1; shift
     getTodo "$item"
 
-    if [ -z "$3" ]; then
+    if [ -z "$*" ]; then
         if confirm "Delete '$todo'"; then
             if [ "$TODOTXT_PRESERVE_LINE_NUMBERS" = 0 ]; then
                 # delete line (changes line numbers)
@@ -1345,21 +1343,28 @@ case $action in
         # TERM is a regular expression. A control character as the separator
         # means that nothing in it has to be escaped.
         sep=$'\037'
-        sed -i.bak \
-            -e "${item}s${sep}^\((.) \)\{0,1\} *$3 *${sep}\1${sep}g" \
-            -e "${item}s${sep} *$3 *\$${sep}${sep}g" \
-            -e "${item}s${sep}  *$3 *${sep} ${sep}g" \
-            -e "${item}s${sep} *$3  *${sep} ${sep}g" \
-            -e "${item}s${sep}$3${sep}${sep}g" \
-            "$TODO_FILE"
+        declare -a sedArgs=()
+        terms=''
+        for term
+        do
+            sedArgs+=(
+                -e "${item}s${sep}^\((.) \)\{0,1\} *$term *${sep}\1${sep}g"
+                -e "${item}s${sep} *$term *\$${sep}${sep}g"
+                -e "${item}s${sep}  *$term *${sep} ${sep}g"
+                -e "${item}s${sep} *$term  *${sep} ${sep}g"
+                -e "${item}s${sep}${term}${sep}${sep}g"
+            )
+            terms+="${terms:+ and }'${term}'"
+        done
+        sed -i.bak "${sedArgs[@]}" "$TODO_FILE"
         getNewtodo "$item"
         if [ "$todo" = "$newtodo" ]; then
             [ "$TODOTXT_VERBOSE" -gt 0 ] && echo "$item $todo"
-            die "TODO: '$3' not found; no removal done."
+            die "TODO: $terms not found; no removal done."
         fi
         if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
             echo "$item $todo"
-            echo "TODO: Removed '$3' from task."
+            echo "TODO: Removed $terms from task."
             echo "$item $newtodo"
         fi
     fi
