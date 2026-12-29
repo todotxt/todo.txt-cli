@@ -181,7 +181,7 @@ EOF
 cat > todo.txt <<EOF
 (B) smell the uppercase Roses +flowers @outside
 (A) notice the sunflowers
-(C) stop
+(C) stop at the red yellow green lights
 EOF
 test_todo_session 'del multiple TERMs' <<'EOF'
 >>> todo.sh del 1 Roses @outside
@@ -193,6 +193,11 @@ TODO: Removed 'Roses' and '@outside' from task.
 2 (A) notice the sunflowers
 TODO: Removed 'sunflowers' and '(A)' and 'the' from task.
 2 notice
+
+>>> todo.sh del 3 green blue red
+3 (C) stop at the red yellow green lights
+TODO: 'green' and 'blue' and 'red' not found; no removal done.
+=== 1
 EOF
 
 
@@ -268,7 +273,7 @@ EOF
 cat > todo.txt <<EOF
 (B) smell the uppercase Roses +flowers @outside
 (A) notice the sunflowers
-(C) stop
+(C) stop at the red yellow green lights
 EOF
 test_todo_session 'del nonexistant TERM' <<EOF
 >>> todo.sh del 1 dung
@@ -276,10 +281,15 @@ test_todo_session 'del nonexistant TERM' <<EOF
 TODO: 'dung' not found; no removal done.
 === 1
 
+>>> todo.sh del 3 blue white black
+3 (C) stop at the red yellow green lights
+TODO: 'blue' and 'white' and 'black' not found; no removal done.
+=== 1
+
 >>> todo.sh -p list
 2 (A) notice the sunflowers
 1 (B) smell the uppercase Roses +flowers @outside
-3 (C) stop
+3 (C) stop at the red yellow green lights
 --
 TODO: 3 of 3 tasks shown
 EOF

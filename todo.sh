@@ -1343,10 +1343,16 @@ case $action in
         # TERM is a regular expression. A control character as the separator
         # means that nothing in it has to be escaped.
         sep=$'\037'
-        declare -a sedArgs=()
+        declare -a sedAllMatchedArgs=() sedArgs=()
         terms=''
         for term
         do
+            if [ $# -gt 1 ]; then
+                # If one TERM doesn't match, don't delete anything. Use a no-op substitution and
+                # the T command to avoid escaping issues with TERM.
+                sedAllMatchedArgs+=(-e "${item}s${sep}${term}${sep}&${sep}" -e T)
+            fi
+
             sedArgs+=(
                 -e "${item}s${sep}^\((.) \)\{0,1\} *$term *${sep}\1${sep}g"
                 -e "${item}s${sep} *$term *\$${sep}${sep}g"
@@ -1356,7 +1362,7 @@ case $action in
             )
             terms+="${terms:+ and }'${term}'"
         done
-        sed -i.bak "${sedArgs[@]}" "$TODO_FILE"
+        sed -i.bak "${sedAllMatchedArgs[@]}" "${sedArgs[@]}" "$TODO_FILE"
         getNewtodo "$item"
         if [ "$todo" = "$newtodo" ]; then
             [ "$TODOTXT_VERBOSE" -gt 0 ] && echo "$item $todo"
