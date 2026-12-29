@@ -77,13 +77,13 @@ shorthelp()
     depri|dp NR [NR ...]
     done|do NR [NR ...]
     help [ACTION...]
-    list|ls [TERM...]
-    listall|lsa [TERM...]
+    list|ls [[-]TERM...]
+    listall|lsa [[-]TERM...]
     listaddons
-    listcon|lsc [TERM...]
-    listfile|lf [SRC [TERM...]]
-    listpri|lsp [PRIORITIES] [TERM...]
-    listproj|lsprj [TERM...]
+    listcon|lsc [[-]TERM...]
+    listfile|lf [SRC [[-]TERM...]]
+    listpri|lsp [PRIORITIES] [[-]TERM...]
+    listproj|lsprj [[-]TERM...]
     move|mv NR DEST [SRC]
     prepend|prep NR "TEXT TO PREPEND"
     pri|p NR PRIORITY [NR PRIORITY ...]
@@ -209,6 +209,36 @@ actionsHelp()
 {
     # editorconfig-checker-disable
     cat <<EndActionsHelp
+  Syntax:
+    NR
+      A task number (e.g. 42), referencing the line number in the todo.txt file.
+
+    PRIORITY
+      Signifies the importance of a task; it must be a letter between A and Z.
+
+    [[-]TERM...]
+      TERM(s) are grep-style basic regular expressions; for literal matching,
+      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
+      TERM in single quotes, or use double backslashes and extra shell-quoting.
+      Each task must match all TERM(s) (logical AND); to select tasks that
+      contain any TERM (logical OR), use
+      'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
+      When preceded by a minus sign (i.e. -TERM), the selection is inverted;
+      i.e. all tasks that contain TERM(s) are hidden.
+
+    [TERM]
+      TERM is a grep-style basic regular expression; for literal matching,
+      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
+      TERM in single quotes, or use double backslashes and extra shell-quoting.
+
+    DEST
+      Destination file (no path, must be located in the todo.txt directory, with
+      .txt file extension, e.g. done.txt)
+
+    SRC
+      Source file (no path, must be located in the todo.txt directory, with
+      .txt file extension, e.g. done.txt)
+
   Built-in Actions:
     add "(B) THING I NEED TO DO +project @context"
     a "(B) THING I NEED TO DO +project @context"
@@ -259,58 +289,51 @@ actionsHelp()
       Display help about usage, options, built-in and add-on actions,
       or just the usage help for the passed ACTION(s).
 
-    list [TERM...]
-    ls [TERM...]
-      Displays all tasks that contain TERM(s) sorted by priority with line
-      numbers.  Each task must match all TERM(s) (logical AND); to display
-      tasks that contain any TERM (logical OR), use
-      'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
-      Hides all tasks that contain TERM(s) preceded by a
-      minus sign (i.e. -TERM).
-      TERM(s) are grep-style basic regular expressions; for literal matching,
-      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
-      TERM in single quotes, or use double backslashes and extra shell-quoting.
+    list [[-]TERM...]
+    ls [[-]TERM...]
+      Displays all tasks [that [not] contain TERM(s)] sorted by priority with
+      line numbers. See above for details on TERM syntax.
       If no TERM specified, lists entire todo.txt.
 
-    listall [TERM...]
-    lsa [TERM...]
-      Displays all the lines in todo.txt AND done.txt that contain TERM(s)
-      sorted by priority with line numbers.  Hides all tasks that
-      contain TERM(s) preceded by a minus sign (i.e. -TERM).  If no
-      TERM specified, lists entire todo.txt AND done.txt
-      concatenated and sorted.
+    listall [[-]TERM...]
+    lsa [[-]TERM...]
+      Displays all the lines in todo.txt AND done.txt [that [not] contain
+      TERM(s)] sorted by priority with line numbers. See above for details on
+      TERM syntax.
+      If no TERM specified, lists entire todo.txt AND done.txt concatenated and
+      sorted.
 
     listaddons
       Lists all added and overridden actions in the actions directory.
 
-    listcon [TERM...]
-    lsc [TERM...]
+    listcon [[-]TERM...]
+    lsc [[-]TERM...]
       Lists all the task contexts that start with the @ sign in todo.txt.
-      If TERM specified, considers only tasks that contain TERM(s).
+      If TERM specified, considers only tasks that contain TERM(s). See above
+      for details on TERM syntax.
 
-    listfile [SRC [TERM...]]
-    lf [SRC [TERM...]]
-      Displays all the lines in SRC file located in the todo.txt directory,
-      sorted by priority with line numbers.  If TERM specified, lists
-      all lines that contain TERM(s) in SRC file.  Hides all tasks that
-      contain TERM(s) preceded by a minus sign (i.e. -TERM).
+    listfile [SRC [[-]TERM...]]
+    lf [SRC [[-]TERM...]]
+      Displays all the lines in SRC file located in the todo.txt directory [that
+      [not] contain TERM(s)] sorted by priority with line numbers. See above for
+      details on TERM syntax.
       Without any arguments, the names of all text files in the todo.txt
       directory are listed.
 
-    listpri [PRIORITIES] [TERM...]
-    lsp [PRIORITIES] [TERM...]
+    listpri [PRIORITIES] [[-]TERM...]
+    lsp [PRIORITIES] [[-]TERM...]
       Displays all tasks prioritized PRIORITIES.
       PRIORITIES can be a [concatenation of] single (A) or range (A-C).
       If no PRIORITIES specified, lists all prioritized tasks.
-      If TERM specified, lists only prioritized tasks that contain TERM(s).
-      Hides all tasks that contain TERM(s) preceded by a minus sign
-      (i.e. -TERM).
+      If TERM specified, considers only tasks that contain TERM(s). See above
+      for details on TERM syntax.
 
-    listproj [TERM...]
-    lsprj [TERM...]
+    listproj [[-]TERM...]
+    lsprj [[-]TERM...]
       Lists all the projects (terms that start with a + sign) in
       todo.txt.
-      If TERM specified, considers only tasks that contain TERM(s).
+      If TERM specified, considers only tasks that contain TERM(s). See above
+      for details on TERM syntax.
 
     move NR DEST [SRC]
     mv NR DEST [SRC]
