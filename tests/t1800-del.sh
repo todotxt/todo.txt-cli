@@ -198,6 +198,10 @@ TODO: Removed 'sunflowers' and '(A)' and 'the' from task.
 3 (C) stop at the red yellow green lights
 TODO: 'green' and 'blue' and 'red' not found; no removal done.
 === 1
+
+>>> todo.sh del 3 the '' yellow
+usage: todo.sh del NR [TERM...]
+=== 1
 EOF
 
 

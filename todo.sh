@@ -1347,6 +1347,7 @@ case $action in
         terms='' termCount=0
         for term
         do
+            [ -n "$term" ] || die "$errmsg"
             if [ $# -gt 1 ]; then
                 # If one TERM doesn't match, don't delete anything. Use a no-op substitution and
                 # the T command (emulated with t and labels for POSIX compatibility) to avoid
