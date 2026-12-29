@@ -679,6 +679,7 @@ TODOTXT_SIGIL_BEFORE_PATTERN=${TODOTXT_SIGIL_BEFORE_PATTERN:-}    # Allow any ot
 TODOTXT_SIGIL_VALID_PATTERN=${TODOTXT_SIGIL_VALID_PATTERN:-[^ ]{1,\}}    # Limit the valid characters (from the default any non-whitespace sequence) for +project and @context; example: [a-zA-Z]{3,} to only allow alphabetic ones that are at least three characters long.
 TODOTXT_SIGIL_AFTER_PATTERN=${TODOTXT_SIGIL_AFTER_PATTERN:-}    # Allow any other non-whitespace entity after +project and @context; should be an optional match; example: \){0,1} to allow (with the corresponding TODOTXT_SIGIL_BEFORE_PATTERN) enclosing in parentheses.
 TODOTXT_METADATA_VALID_PATTERN=${TODOTXT_METADATA_VALID_PATTERN:-[^:[:space:]]{1,\}:[^[:space:]]{0,\}}    # Limit the valid characters (from the default one or more non-whitespace characters which are not colons, single colon, non-whitespace characters) for key:value metadata; example: [a-z]:[^[:space:]]{0,\} to only single-letter lowercase keys.
+TODOTXT_SED_SEP=${TODOTXT_SED_SEP:-$'\037'} # Separator in sed substitutions that handle user input (i.e. TERM(s)). A control character as the separator means that nothing in it has to be escaped.
 
 # Default color map
 export NONE=''
@@ -1340,9 +1341,7 @@ case $action in
             die "TODO: No tasks were deleted."
         fi
     else
-        # TERM is a regular expression. A control character as the separator
-        # means that nothing in it has to be escaped.
-        sep=$'\037'
+        # TERM is a regular expression.
         declare -a sedAllMatchedArgs=() sedArgs=()
         terms='' termCount=0
         for term
@@ -1353,7 +1352,7 @@ case $action in
                 # escaping issues with TERM.
                 termCount=$((termCount + 1))
                 sedAllMatchedArgs+=(
-                    -e "${item}s${sep}${term}${sep}&${sep}"
+                    -e "${item}s${TODOTXT_SED_SEP}${term}${TODOTXT_SED_SEP}&${TODOTXT_SED_SEP}"
                     -e "t matched${termCount}"
                     -e b
                     -e ":matched${termCount}"
@@ -1361,11 +1360,11 @@ case $action in
             fi
 
             sedArgs+=(
-                -e "${item}s${sep}^\((.) \)\{0,1\} *$term *${sep}\1${sep}g"
-                -e "${item}s${sep} *$term *\$${sep}${sep}g"
-                -e "${item}s${sep}  *$term *${sep} ${sep}g"
-                -e "${item}s${sep} *$term  *${sep} ${sep}g"
-                -e "${item}s${sep}${term}${sep}${sep}g"
+                -e "${item}s${TODOTXT_SED_SEP}^\((.) \)\{0,1\} *$term *${TODOTXT_SED_SEP}\1${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP} *$term *\$${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP}  *$term *${TODOTXT_SED_SEP} ${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP} *$term  *${TODOTXT_SED_SEP} ${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP}${term}${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}g"
             )
             terms+="${terms:+ and }'${term}'"
         done
