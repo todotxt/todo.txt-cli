@@ -135,6 +135,13 @@ TODO: 1 of 3 tasks shown
 TODO: 1 of 3 tasks shown
 EOF
 
+test_todo_session 'filtering multiple TERMs' <<'EOF'
+>>> todo.sh ls bbb line
+3 bbb yyy this line should be second.
+--
+TODO: 1 of 3 tasks shown
+EOF
+
 #
 # check the filtering of TERM containing characters that are special to the
 # shell, like variables, quotes, and multiple subsequent spaces.
