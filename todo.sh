@@ -818,7 +818,7 @@ fi
 [ -d "$TODO_DIR" ] || mkdir -p "$TODO_DIR" 2>/dev/null || dieWithHelp "$1" "Fatal Error: $TODO_DIR is not a directory"
 ( cd -- "$TODO_DIR" ) || dieWithHelp "$1" "Fatal Error: Unable to cd to $TODO_DIR"
 [ -z "$TODOTXT_PRIORITY_ON_ADD" ] \
-    || echo "$TODOTXT_PRIORITY_ON_ADD" | grep -q "^[A-Z]$" \
+    || [[ "$TODOTXT_PRIORITY_ON_ADD" = [A-Z] ]] \
     || die "TODOTXT_PRIORITY_ON_ADD should be a capital letter from A to Z (it is now \"$TODOTXT_PRIORITY_ON_ADD\")."
 
 [ -z "$TODO_FILE" ] && TODO_FILE="$TODO_DIR/todo.txt"
@@ -865,10 +865,8 @@ _addto()
         # shellcheck disable=SC2001
         newtodo=$(echo "$newtodo" | sed -e 's|^\(([A-Z]) \)\{0,1\}|\1'"$input |")
     fi
-    if [[ -n "$TODOTXT_PRIORITY_ON_ADD" ]]; then
-        if ! echo "$newtodo" | grep -q '^([A-Z])'; then
-            newtodo=$(echo -n "($TODOTXT_PRIORITY_ON_ADD) "; echo "$newtodo")
-        fi
+    if [[ -n "$TODOTXT_PRIORITY_ON_ADD" ]] && [[ "$newtodo" != \([A-Z]\)\ * ]]; then
+        newtodo="(${TODOTXT_PRIORITY_ON_ADD}) $newtodo"
     fi
     fixMissingEndOfLine "$file"
     echo "$newtodo" >> "$file"
