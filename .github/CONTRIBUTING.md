@@ -75,6 +75,28 @@ functionality, some likely examples include the following:
 - Changes to ‘metadata’ files like .gitignore, build scripts, etc.
 - Moving source files from one directory or package to another
 
+## AI policy
+
+AI-assisted contributions are allowed, but all AI use must be disclosed:
+
+- Fill out the _AI disclosure_ section of the pull request template.
+  Do not delete it.
+- Add an `Assisted-by: <tool and model>` trailer to commits that contain
+  AI-written code.
+
+### Rules for everyone using AI
+
+- You must understand every line you submit and be able to explain it in review.
+- Review and test AI output yourself before you open a pull request.
+- Clearly disclose that a GitHub interaction (e.g. opened pull request or
+  replies to it) is done by a bot.
+- A bot should (on initial contact) disclose the human behind it, how (much)
+  they supervise the bot, how they can be contacted, and their motivation; e.g.
+
+> This PR was opened by a bot from Some One (a non-technical user), who asked
+> me to fix reliability issues. Replies will be handled autonomously; mention
+> @someone to reach the human supervisor.
+
 ## How to report a bug
 
 ### Security Vulnerability
