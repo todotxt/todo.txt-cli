@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Tasks with no priority sort before prioritized tasks if they start with ASCII
   char before `(` ([#526])
 - `del NR TERM` fails if `TERM` contains a slash ([#529])
+- `move` loses the task if the destination cannot be written
 
 ## [2.15.0] - 2026-11-30
 

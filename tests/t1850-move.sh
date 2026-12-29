@@ -97,4 +97,51 @@ TODO: 2 of 2 tasks shown
 DONE: 1 of 1 tasks shown
 EOF
 
+cat > todo.txt <<EOF
+(B) smell the uppercase Roses +flowers @outside
+(A) notice the sunflowers
+EOF
+test_todo_session 'move within the same file' <<EOF
+>>> todo.sh -f move 1 todo.txt
+1 (B) smell the uppercase Roses +flowers @outside
+TODO: 1 moved to 3 in TODO.
+
+>>> todo.sh -p ls
+2 (A) notice the sunflowers
+3 (B) smell the uppercase Roses +flowers @outside
+--
+TODO: 2 of 2 tasks shown
+EOF
+
+cat > todo.txt <<EOF
+(B) smell the uppercase Roses +flowers @outside
+(A) notice the sunflowers
+EOF
+cat > done.txt <<EOF
+x 2009-02-13 make the coffee +wakeup
+EOF
+chmod a-w done.txt
+# Some users can write to read-only files, e.g. root.
+if [ ! -w done.txt ]; then
+    test_todo_session 'move to a destination that cannot be written' <<EOF
+>>> todo.sh -f move 1 done.txt 2>/dev/null
+=== 1
+
+>>> todo.sh -f move 1 done.txt 2>&1 | tail -n 1
+TODO: Error writing to $HOME/done.txt. No tasks moved.
+
+>>> todo.sh -p ls
+2 (A) notice the sunflowers
+1 (B) smell the uppercase Roses +flowers @outside
+--
+TODO: 2 of 2 tasks shown
+
+>>> todo.sh -p listfile done.txt
+1 x 2009-02-13 make the coffee +wakeup
+--
+DONE: 1 of 1 tasks shown
+EOF
+fi
+chmod u+w done.txt
+
 test_done

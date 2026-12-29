@@ -1530,15 +1530,17 @@ case $action in
     getTodo "$item" "$src"
     [ -z "$todo" ] && die "$item: No such item in $src."
     if confirm "Move '$todo' from $src to $dest"; then
+        # Write first, so that the task isn't lost if that fails.
+        fixMissingEndOfLine "$dest"
+        echo "$todo" >> "$dest" || die "$(getPrefix "$src"): Error writing to $dest. No tasks moved."
+
         if [ "$TODOTXT_PRESERVE_LINE_NUMBERS" = 0 ]; then
             # delete line (changes line numbers)
             sed -i.bak -e "${item}s/^.*//" -e '/./!d' "$src"
         else
             # leave blank line behind (preserves line numbers)
             sed -i.bak -e "${item}s/^.*//" "$src"
-        fi
-        fixMissingEndOfLine "$dest"
-        echo "$todo" >> "$dest"
+        fi || die "$(getPrefix "$src"): Error removing task $item. It is now also in $dest."
 
         if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
             destNum=$(sed -n '$ =' "$dest")
