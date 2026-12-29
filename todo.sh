@@ -1344,13 +1344,20 @@ case $action in
         # means that nothing in it has to be escaped.
         sep=$'\037'
         declare -a sedAllMatchedArgs=() sedArgs=()
-        terms=''
+        terms='' termCount=0
         for term
         do
             if [ $# -gt 1 ]; then
                 # If one TERM doesn't match, don't delete anything. Use a no-op substitution and
-                # the T command to avoid escaping issues with TERM.
-                sedAllMatchedArgs+=(-e "${item}s${sep}${term}${sep}&${sep}" -e T)
+                # the T command (emulated with t and labels for POSIX compatibility) to avoid
+                # escaping issues with TERM.
+                termCount=$((termCount + 1))
+                sedAllMatchedArgs+=(
+                    -e "${item}s${sep}${term}${sep}&${sep}"
+                    -e "t matched${termCount}"
+                    -e b
+                    -e ":matched${termCount}"
+                )
             fi
 
             sedArgs+=(
