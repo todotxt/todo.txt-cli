@@ -453,7 +453,7 @@ export -f readinput
 cleaninput()
 {
     # Parameters:    When $1 = "for sed", performs additional escaping for use
-    #                in sed substitution with "|" separators.
+    #                in sed substitution with "|" / the passed $2 separator.
     # Precondition:  $input contains text to be cleaned.
     # Postcondition: Modifies $input.
 
@@ -466,7 +466,8 @@ cleaninput()
         # the matched string; these must be escaped.
         # Backslashes must be escaped, too, and before the other stuff.
         input=${input//\\/\\\\}
-        input=${input//|/\\|}
+        local separator=${2:-|}
+        input=${input//$separator/\\$separator}
         input=${input//&/\\&}
     fi
 }
@@ -567,9 +568,9 @@ replaceOrPrepend()
     # Temporarily remove any existing first two fields, perform the change
     # (replace/prepend) and re-insert the existing fields again.
     input="${doneMarker}${field1}${field2}${input}"
-    cleaninput "for sed"
-    literalOriginalFirstTwoFields="$(echo "${originalField1}${originalField2}" | sed -e 's/[][\$*.^|]/\\&/g')"
-    sed -i.bak -e "$item s|^${doneMarker}${literalOriginalFirstTwoFields}||" -e "$item s|^.*|${input}${backref}|" "$TODO_FILE"
+    cleaninput "for sed" "$TODOTXT_SED_SEP"
+    literalOriginalFirstTwoFields="$(echo "${originalField1}${originalField2}" | sed -e 's/[][\$*.^'"$TODOTXT_SED_SEP"']/\\&/g')"
+    sed -i.bak -e "$item s${TODOTXT_SED_SEP}^${doneMarker}${literalOriginalFirstTwoFields}${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}" -e "$item s${TODOTXT_SED_SEP}^.*${TODOTXT_SED_SEP}${input}${backref}${TODOTXT_SED_SEP}" "$TODO_FILE"
     if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
         getNewtodo "$item"
         case "$action" in
@@ -859,9 +860,9 @@ _addto()
 
     if [[ "$TODOTXT_DATE_ON_ADD" -eq 1 ]]; then
         input=$(date "+$TODOTXT_DATE_FORMAT")
-        cleaninput "for sed"
+        cleaninput "for sed" "$TODOTXT_SED_SEP"
         # shellcheck disable=SC2001
-        newtodo=$(echo "$newtodo" | sed -e 's|^\(([A-Z]) \)\{0,1\}|\1'"$input |")
+        newtodo=$(echo "$newtodo" | sed -e "s${TODOTXT_SED_SEP}^\\(([A-Z]) \\)\\{0,1\\}${TODOTXT_SED_SEP}\1$input ${TODOTXT_SED_SEP}")
     fi
     if [[ -n "$TODOTXT_PRIORITY_ON_ADD" ]] && [[ "$newtodo" != \([A-Z]\)\ * ]]; then
         newtodo="(${TODOTXT_PRIORITY_ON_ADD}) $newtodo"
@@ -1290,9 +1291,9 @@ case $action in
         [$SENTENCE_DELIMITERS]*)  appendspace=;;
         *)                        appendspace=" ";;
     esac
-    cleaninput "for sed"
+    cleaninput "for sed" "$TODOTXT_SED_SEP"
 
-    if sed -i.bak "${item} s|^.*|&${appendspace}${input}|" "$TODO_FILE"; then
+    if sed -i.bak "${item} s${TODOTXT_SED_SEP}^.*${TODOTXT_SED_SEP}&${appendspace}${input}${TODOTXT_SED_SEP}" "$TODO_FILE"; then
         if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
             getNewtodo "$item"
             echo "$item $newtodo"
@@ -1425,10 +1426,10 @@ case $action in
         # Check if this item has already been done
         if [ "${todo:0:2}" != "x " ]; then
             input=$(date "+$TODOTXT_DATE_FORMAT")
-            cleaninput "for sed"
+            cleaninput "for sed" "$TODOTXT_SED_SEP"
             # remove priority once item is done
             sed -i.bak "${item}s/^(.) //" "$TODO_FILE"
-            sed -i.bak "${item}s|^|x $input |" "$TODO_FILE"
+            sed -i.bak "${item}s${TODOTXT_SED_SEP}^${TODOTXT_SED_SEP}x $input ${TODOTXT_SED_SEP}" "$TODO_FILE"
             if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
                 getNewtodo "$item"
                 echo "$item $newtodo"
