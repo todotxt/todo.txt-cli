@@ -229,12 +229,14 @@ actionsHelp()
       is inverted; i.e. all tasks that contain TERM(s) are hidden.
 
     DEST
-      Destination file (no path, must be located in the todo.txt directory, with
-      .txt file extension, e.g. done.txt)
+      Destination file (absolute path, or relative to the current working
+      directory or to the todo.txt directory; for the latter, the .txt file
+      extension is optional)
 
     SRC
-      Source file (no path, must be located in the todo.txt directory, with
-      .txt file extension, e.g. done.txt)
+      Source file (absolute path, or relative to the current working directory
+      or to the todo.txt directory; for the latter, the .txt file extension is
+      optional)
 
   Built-in Actions:
     add "(B) THING I NEED TO DO +project @context"
@@ -250,7 +252,8 @@ actionsHelp()
       Priority (C), +project and @context notation optional.
 
     addto DEST "TEXT TO ADD"
-      Adds a line of text to any file located in the todo.txt directory.
+      Adds a line of text to the destination file DEST.
+      See above for details on path lookup of DEST.
       For example, addto inbox.txt "decide about vacation"
 
     append NR "TEXT TO APPEND"
@@ -311,9 +314,9 @@ actionsHelp()
 
     listfile [SRC [[-]TERM...]]
     lf [SRC [[-]TERM...]]
-      Displays all the lines in SRC file located in the todo.txt directory [that
-      [not] contain TERM(s)] sorted by priority with line numbers. See above for
-      details on TERM syntax.
+      Displays all the lines in the source file SRC [that [not] contain TERM(s)]
+      sorted by priority with line numbers.
+      See above for details on TERM syntax and path lookup of SRC.
       Without any arguments, the names of all text files in the todo.txt
       directory are listed.
 
@@ -334,9 +337,8 @@ actionsHelp()
 
     move NR DEST [SRC]
     mv NR DEST [SRC]
-      Moves the line NR from source file (SRC) to destination file (DEST).
-      Both files must be located in the todo.txt directory. SRC defaults to
-      todo.txt.
+      Moves the line NR from source file SRC to destination file DEST.
+      SRC defaults to todo.txt; see above for details on path lookup.
 
     prepend NR "TEXT TO PREPEND"
     prep NR "TEXT TO PREPEND"
@@ -908,29 +910,41 @@ filtercommand()
 }
 export -f filtercommand
 
-_list()
+getFile()
 {
-    local FILE="$1"
+    local FILE="${1?}"
+    local what="$2"
     ## If the file starts with a "/" use absolute path. Otherwise,
     ## try to find it in either $TODO_DIR or using a relative path
-    if [ "${1:0:1}" == / ] && [ -f "$FILE" ]; then
+    if [ -z "$FILE" ]; then
+        die "${errmsg:-TODO: File name must not be empty.}"
+    elif [ "${FILE:0:1}" = / ]; then
         ## Absolute path
-        src="$FILE"
+        if [ -f "$FILE" ]; then
+            printf '%s\n' "$FILE"
+            return
+        fi
     elif [ -f "$TODO_DIR/$FILE" ]; then
         # Path relative to todo.sh directory
-        src="$TODO_DIR/$FILE"
+        printf '%s\n' "$TODO_DIR/$FILE"
+        return
     elif [ -f "$FILE" ]; then
         # Path relative to current working directory
-        src="$FILE"
+        printf '%s\n' "./$FILE"
+        return
     elif [ -f "$TODO_DIR/${FILE}.txt" ]; then
         # Path relative to todo.sh directory, missing file extension
-        src="$TODO_DIR/${FILE}.txt"
-    else
-        die "TODO: File $FILE does not exist."
+        printf '%s\n' "$TODO_DIR/${FILE}.txt"
+        return
     fi
 
-    # Get our search arguments, if any
-    shift # was file name, new $1 is first search term
+    die "TODO: ${what:-File}${what:+ file} $FILE does not exist."
+}
+export -f getFile
+
+_list()
+{
+    local src; src=$(getFile "$1") || exit $?; shift
 
     _format "$src" '' "$@"
 
@@ -1266,18 +1280,11 @@ case $action in
 
 "addto" )
     errmsg="usage: $TODO_SH addto DEST \"TODO ITEM\""
-    [ -z "$2" ] && die "$errmsg"
-    dest="$TODO_DIR/$2"
-    [ -z "$3" ] && die "$errmsg"
     shift
+    dest=$(getFile "$1" Destination) || exit $?
     shift
-    input=$*
-
-    if [ -f "$dest" ]; then
-        _addto "$dest" "$input"
-    else
-        die "TODO: Destination file $dest does not exist."
-    fi
+    [ -z "$*" ] && die "$errmsg"
+    _addto "$dest" "$*"
     ;;
 
 "append" | "app" )
@@ -1535,15 +1542,17 @@ case $action in
 "move" | "mv")
     # replace moved line with a blank line when TODOTXT_PRESERVE_LINE_NUMBERS is 1
     errmsg="usage: $TODO_SH mv NR DEST [SRC]"
-    item=$2
-    dest="$TODO_DIR/$3"
-    src="$TODO_DIR/$4"
-
-    [ -z "$4" ] && src="$TODO_FILE"
-    [ -z "$dest" ] && die "$errmsg"
-
-    [ -f "$src" ] || die "TODO: Source file $src does not exist."
-    [ -f "$dest" ] || die "TODO: Destination file $dest does not exist."
+    shift
+    item=$1
+    shift
+    dest=$(getFile "$1" Destination) || exit $?
+    shift
+    if [ $# -eq 0 ]; then
+        src="$TODO_FILE"
+    else
+        src=$(getFile "$1" Source) || exit $?
+        shift
+    fi
 
     getTodo "$item" "$src"
     [ -z "$todo" ] && die "$item: No such item in $src."

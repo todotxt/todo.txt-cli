@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- `del` / `rm` accept multiple TERM(s) to delete from the task ([#531])
+- document path lookup of passed files for `listfile`; `addto` and `move` now
+  accept absolute and relative paths, too ([#534])
+
 ### Fixed
 
 - Tasks with no priority sort before prioritized tasks if they start with ASCII
@@ -664,4 +670,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [#520]: https://github.com/todotxt/todo.txt-cli/pull/520
 [#526]: https://github.com/todotxt/todo.txt-cli/pull/526
 [#529]: https://github.com/todotxt/todo.txt-cli/pull/529
+[#531]: https://github.com/todotxt/todo.txt-cli/pull/531
 [#532]: https://github.com/todotxt/todo.txt-cli/pull/532
+[#534]: https://github.com/todotxt/todo.txt-cli/pull/534
