@@ -908,29 +908,33 @@ filtercommand()
 }
 export -f filtercommand
 
-_list()
+getFile()
 {
-    local FILE="$1"
+    local FILE="${1?}"
+    local what="$2"
     ## If the file starts with a "/" use absolute path. Otherwise,
     ## try to find it in either $TODO_DIR or using a relative path
-    if [ "${1:0:1}" == / ] && [ -f "$FILE" ]; then
+    if [ "${FILE:0:1}" == / ] && [ -f "$FILE" ]; then
         ## Absolute path
-        src="$FILE"
+        printf '%s\n' "$FILE"
     elif [ -f "$TODO_DIR/$FILE" ]; then
         # Path relative to todo.sh directory
-        src="$TODO_DIR/$FILE"
+        printf '%s\n' "$TODO_DIR/$FILE"
     elif [ -f "$FILE" ]; then
         # Path relative to current working directory
-        src="$FILE"
+        printf '%s\n' "$FILE"
     elif [ -f "$TODO_DIR/${FILE}.txt" ]; then
         # Path relative to todo.sh directory, missing file extension
-        src="$TODO_DIR/${FILE}.txt"
+        printf '%s\n' "$TODO_DIR/${FILE}.txt"
     else
-        die "TODO: File $FILE does not exist."
+        die "TODO: ${what:-File}${what:+ file} $FILE does not exist."
     fi
+}
+export -f getFile
 
-    # Get our search arguments, if any
-    shift # was file name, new $1 is first search term
+_list()
+{
+    local src; src=$(getFile "$1") || exit $?; shift
 
     _format "$src" '' "$@"
 
