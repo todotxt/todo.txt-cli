@@ -926,7 +926,7 @@ getFile()
         printf '%s\n' "$TODO_DIR/$FILE"
     elif [ -f "$FILE" ]; then
         # Path relative to current working directory
-        printf '%s\n' "$FILE"
+        printf '%s\n' "./$FILE"
     elif [ -f "$TODO_DIR/${FILE}.txt" ]; then
         # Path relative to todo.sh directory, missing file extension
         printf '%s\n' "$TODO_DIR/${FILE}.txt"
