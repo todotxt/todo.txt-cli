@@ -918,21 +918,27 @@ getFile()
     ## try to find it in either $TODO_DIR or using a relative path
     if [ -z "$FILE" ]; then
         die "${errmsg:-TODO: File name must not be empty.}"
-    elif [ "${FILE:0:1}" == / ] && [ -f "$FILE" ]; then
+    elif [ "${FILE:0:1}" = / ]; then
         ## Absolute path
-        printf '%s\n' "$FILE"
+        if [ -f "$FILE" ]; then
+            printf '%s\n' "$FILE"
+            return
+        fi
     elif [ -f "$TODO_DIR/$FILE" ]; then
         # Path relative to todo.sh directory
         printf '%s\n' "$TODO_DIR/$FILE"
+        return
     elif [ -f "$FILE" ]; then
         # Path relative to current working directory
         printf '%s\n' "./$FILE"
+        return
     elif [ -f "$TODO_DIR/${FILE}.txt" ]; then
         # Path relative to todo.sh directory, missing file extension
         printf '%s\n' "$TODO_DIR/${FILE}.txt"
-    else
-        die "TODO: ${what:-File}${what:+ file} $FILE does not exist."
+        return
     fi
+
+    die "TODO: ${what:-File}${what:+ file} $FILE does not exist."
 }
 export -f getFile
 
