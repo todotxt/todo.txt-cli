@@ -15,28 +15,92 @@
 
 ## Installation
 
-### Download
-
-Download the latest stable [release][release] for use on your desktop or server.
-
 ### OS X / macOS
 
 ```shell
-brew install todo-txt
+$ brew install todo-txt
 
-cp -n $(brew --prefix)/opt/todo-txt/todo.cfg ~/.todo.cfg
+$ cp -n $(brew --prefix)/opt/todo-txt/todo.cfg ~/.todo.cfg
 ```
 
 **Note**: The `-n` flag for `cp` makes sure you do not overwrite an existing file.
 
+### Windows
+
+[Download and install Cygwin](https://cygwin.com/install.html); it provides a
+Unix-environment for Windows; Todo.txt needs just the Bash shell and some
+common Unix tools, so a minimal installation will do just fine.
+
+Alternatively, you can [install the Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install),
+which provides a complete Linux distribution inside Windows.
+
+Either way, continue with the instructions for Linux below.
+
 ### Linux
 
-#### From command line
+#### Arch Linux
+
+[Package todotxt in AUR](https://aur.archlinux.org/packages/todotxt/)
+
+#### From release archive
+
+[Download the latest stable release of Todo.txt CLI][release] (available as a
+ZIP or TAR archive) and extract it (somewhere in your home directory; ideally a
+location that's already in your `PATH` (unless you want to install it
+system-wide)).
+
+Open a command window. On Windows, this is *Cygwin Bash Shell* (**not** *Command
+Prompt*); elsewhere, this is often called *Terminal*. It usually presents you
+with a `$` prompt. `cd` into the directory where you extracted `todo.sh`.
+
+For a system-wide installation, install via:
 
 ```shell
-make
-make install
-make test
+$ sudo install todo.sh /usr/local/bin
+```
+
+Else, just ensure that the `todo.sh` script is executable:
+
+```shell
+$ chmod +x todo.sh
+```
+
+Type `todo.sh` to see the usage message. If the directory you installed to
+isn't in `PATH`, you need to either add it there or use the full
+`~/path/to/todo.sh` every time.
+To start adding tasks, type `todo.sh add "My new task"`
+
+Install the (optional) Bash completion, either system-wide, for all users:
+
+```shell
+$ sudo cp todo_completion /etc/bash_completion.d/todo
+```
+
+*or* keep it where you extracted it in your home directory and source it from
+your `.bashrc`:
+
+```shell
+$ source ~/path/to/todo_completion
+```
+
+Now you can type `$ todo.sh ad<Tab>` and Bash will autocomplete the action to
+`$ todo.sh add`. Any words that begin with + or @ will be completed using
+projects or contexts, respectively. Task numbers will append the task text as a
+shell comment.
+
+Note: If you define an alias (e.g. `t`) to `todo.sh`, you need to explicitly
+enable completion for it, too (also put this into your `.bashrc`):
+
+```shell
+$ complete -F _todo t
+```
+
+#### From sources
+
+```shell
+$ make
+$ make test
+$ sudo make install
 ```
 
 *NOTE:* Makefile defaults to several default paths for installed files.
@@ -50,10 +114,6 @@ Adjust to your system:
 # Note: Showcasing config overrides for legacy locations; NOT recommended!
 make install CONFIG_DIR=/etc INSTALL_DIR=/usr/bin BASH_COMPLETION=/etc/bash_completion.d
 ```
-
-#### Arch Linux
-
-[Package todotxt in AUR](https://aur.archlinux.org/packages/todotxt/)
 
 ## Configuration
 
@@ -122,3 +182,4 @@ GNU General Public License v3.0 © [todo.txt org][github]
 [CHANGELOG]: ./CHANGELOG.md
 [CODE_OF_CONDUCT]: https://github.com/todotxt/.github/blob/HEAD/CODE_OF_CONDUCT.md
 [CONTRIBUTING]: .github/CONTRIBUTING.md
+<!-- markdownlint-disable-file MD014 -->
