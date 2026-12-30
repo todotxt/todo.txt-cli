@@ -12,7 +12,13 @@ commands work, including support for filtering.
 #
 test_todo_session 'nonexistant file' <<EOF
 >>> todo.sh addto garden.txt notice the daisies
-TODO: Destination file $HOME/garden.txt does not exist.
+TODO: Destination file garden.txt does not exist.
+=== 1
+EOF
+
+test_todo_session 'empty filename' <<EOF
+>>> todo.sh addto "" notice the daisies
+usage: todo.sh addto DEST "TODO ITEM"
 === 1
 EOF
 
@@ -76,6 +82,14 @@ test_todo_session 'addto file path variations' <<'EOF'
 >>> todo.sh addto household/chores.txt "wash the dishes"
 2 wash the dishes
 CHORES: 2 added.
+
+>>> todo.sh addto "$HOME/household/chores.txt" "pay the rent"
+3 pay the rent
+CHORES: 3 added.
+
+>>> todo.sh addto done "x I already watered the flowers"
+1 x I already watered the flowers
+DONE: 1 added.
 EOF
 
 

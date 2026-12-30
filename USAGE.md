@@ -301,8 +301,9 @@ is inverted; i.e. all tasks that contain TERM(s) are hidden.
 $ todo.sh DEST
 ```
 
-Destination file (no path, must be located in the todo.txt directory, with
-.txt file extension, e.g. done.txt)
+Destination file (absolute path, or relative to the current working
+directory or to the todo.txt directory; for the latter, the .txt file
+extension is optional)
 
 
 ### SRC
@@ -311,8 +312,9 @@ Destination file (no path, must be located in the todo.txt directory, with
 $ todo.sh SRC
 ```
 
-Source file (no path, must be located in the todo.txt directory, with
-.txt file extension, e.g. done.txt)
+Source file (absolute path, or relative to the current working directory
+or to the todo.txt directory; for the latter, the .txt file extension is
+optional)
 
 ## Built-in Actions
 
@@ -345,7 +347,8 @@ Priority (C), +project and @context notation optional.
 $ todo.sh addto DEST "TEXT TO ADD"
 ```
 
-Adds a line of text to any file located in the todo.txt directory.
+Adds a line of text to the destination file DEST.
+See above for details on path lookup of DEST.
 For example, addto inbox.txt "decide about vacation"
 
 
@@ -484,9 +487,9 @@ $ todo.sh listfile [SRC [[-]TERM...]]
 $ todo.sh lf [SRC [[-]TERM...]]
 ```
 
-Displays all the lines in SRC file located in the todo.txt directory [that
-[not] contain TERM(s)] sorted by priority with line numbers. See above for
-details on TERM syntax.
+Displays all the lines in the source file SRC [that [not] contain TERM(s)]
+sorted by priority with line numbers.
+See above for details on TERM syntax and path lookup of SRC.
 Without any arguments, the names of all text files in the todo.txt
 directory are listed.
 
@@ -525,9 +528,8 @@ $ todo.sh move NR DEST [SRC]
 $ todo.sh mv NR DEST [SRC]
 ```
 
-Moves the line NR from source file (SRC) to destination file (DEST).
-Both files must be located in the todo.txt directory. SRC defaults to
-todo.txt.
+Moves the line NR from source file SRC to destination file DEST.
+SRC defaults to todo.txt; see above for details on path lookup.
 
 
 ### prepend
