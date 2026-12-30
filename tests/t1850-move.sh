@@ -144,4 +144,33 @@ EOF
 fi
 chmod u+w done.txt
 
+mkdir readonly
+cat > readonly/source.txt <<EOF
+(B) smell the uppercase Roses +flowers @outside
+(A) notice the sunflowers
+EOF
+chmod a-w readonly
+if [ ! -w readonly ]; then
+    test_todo_session 'move from a source that cannot be rewritten' <<EOF
+>>> todo.sh -f move 1 done.txt readonly/source.txt 2>/dev/null
+=== 1
+
+>>> todo.sh -p listfile readonly/source.txt
+2 (A) notice the sunflowers
+1 (B) smell the uppercase Roses +flowers @outside
+--
+SOURCE: 2 of 2 tasks shown
+
+>>> todo.sh -p listfile done.txt
+2 (B) smell the uppercase Roses +flowers @outside
+1 x 2009-02-13 make the coffee +wakeup
+--
+DONE: 2 of 2 tasks shown
+
+>>> todo.sh -f move 1 done.txt readonly/source.txt 2>&1 | tail -n 1
+SOURCE: Error removing task 1. It is now also in $HOME/done.txt.
+EOF
+fi
+chmod u+w readonly
+
 test_done
