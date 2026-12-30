@@ -39,6 +39,46 @@ GARDEN: 2 added.
 GARDEN: 2 of 2 tasks shown
 EOF
 
+mkdir household
+cat > household/chores.txt <<EOF
+clean the kitchen
+EOF
+test_todo_session 'listfile file path variations' <<'EOF'
+>>> todo.sh listfile garden.txt
+1 notice the daisies
+2 smell the roses
+--
+GARDEN: 2 of 2 tasks shown
+
+>>> todo.sh listfile garden
+1 notice the daisies
+2 smell the roses
+--
+GARDEN: 2 of 2 tasks shown
+
+>>> todo.sh listfile "$HOME/garden.txt"
+1 notice the daisies
+2 smell the roses
+--
+GARDEN: 2 of 2 tasks shown
+
+>>> todo.sh listfile household/chores
+1 clean the kitchen
+--
+CHORES: 1 of 1 tasks shown
+
+>>> todo.sh listfile ./household/chores.txt
+1 clean the kitchen
+--
+CHORES: 1 of 1 tasks shown
+EOF
+test_todo_session 'addto file path variations' <<'EOF'
+>>> todo.sh addto household/chores.txt "wash the dishes"
+2 wash the dishes
+CHORES: 2 added.
+EOF
+
+
 #
 # List available files
 #
