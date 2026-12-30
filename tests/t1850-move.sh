@@ -164,17 +164,18 @@ DONE: 1 of 1 tasks shown
 EOF
 chmod u+w done.txt
 
-cat > source.txt <<EOF
+mkdir readonly
+cat > readonly/source.txt <<EOF
 (B) smell the uppercase Roses +flowers @outside
 (A) notice the sunflowers
 EOF
-chmod a-w . source.txt  # Need to write-protect the directory as well, otherwise the file can be recreated.
-[ -w source.txt ] \
+chmod a-w readonly readonly/source.txt  # Need to write-protect the directory as well, otherwise the file can be recreated.
+[ -w readonly/source.txt ] \
     || test_todo_session 'move from a source that cannot be rewritten' <<EOF
->>> todo.sh -f move 1 done.txt source.txt 2>/dev/null
+>>> todo.sh -f move 1 done.txt readonly/source.txt 2>/dev/null
 === 1
 
->>> todo.sh -p listfile source.txt
+>>> todo.sh -p listfile readonly/source.txt
 2 (A) notice the sunflowers
 1 (B) smell the uppercase Roses +flowers @outside
 --
@@ -186,10 +187,10 @@ SOURCE: 2 of 2 tasks shown
 --
 DONE: 2 of 2 tasks shown
 
->>> todo.sh -f move 1 done.txt source.txt 2>&1 | tail -n 1
+>>> todo.sh -f move 1 done.txt readonly/source.txt 2>&1 | tail -n 1
 SOURCE: Error removing task 1. It is now also in $HOME/done.txt.
 EOF
-chmod u+w . source.txt
+chmod u+w readonly readonly/source.txt
 
 touch garden.txt
 mkdir household
