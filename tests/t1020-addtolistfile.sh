@@ -14,11 +14,19 @@ test_todo_session 'nonexistant file' <<EOF
 >>> todo.sh addto garden.txt notice the daisies
 TODO: Destination file garden.txt does not exist.
 === 1
+
+>>> todo.sh listfile garden.txt
+TODO: File garden.txt does not exist.
+=== 1
 EOF
 
 test_todo_session 'empty filename' <<EOF
 >>> todo.sh addto "" notice the daisies
 usage: todo.sh addto DEST "TODO ITEM"
+=== 1
+
+>>> todo.sh listfile ""
+TODO: File name must not be empty.
 === 1
 EOF
 

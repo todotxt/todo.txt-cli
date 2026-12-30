@@ -917,7 +917,7 @@ getFile()
     ## If the file starts with a "/" use absolute path. Otherwise,
     ## try to find it in either $TODO_DIR or using a relative path
     if [ -z "$FILE" ]; then
-        die "$errmsg"
+        die "${errmsg:-TODO: File name must not be empty.}"
     elif [ "${FILE:0:1}" == / ] && [ -f "$FILE" ]; then
         ## Absolute path
         printf '%s\n' "$FILE"
