@@ -73,7 +73,7 @@ shorthelp()
     archive
     command [ACTIONS]
     deduplicate
-    del|rm NR [TERM]
+    del|rm NR [TERM...]
     depri|dp NR [NR ...]
     done|do NR [NR ...]
     help [ACTION...]
@@ -216,20 +216,17 @@ actionsHelp()
     PRIORITY
       Signifies the importance of a task; it must be a letter between A and Z.
 
-    [[-]TERM...]
+    TERM...
       TERM(s) are grep-style basic regular expressions; for literal matching,
       put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
       TERM in single quotes, or use double backslashes and extra shell-quoting.
       Each task must match all TERM(s) (logical AND); to select tasks that
       contain any TERM (logical OR), use
       'TERM1\\|TERM2\\|...' (with quotes), or TERM1\\\\\\|TERM2 (unquoted).
-      When preceded by a minus sign (i.e. -TERM), the selection is inverted;
-      i.e. all tasks that contain TERM(s) are hidden.
 
-    [TERM]
-      TERM is a grep-style basic regular expression; for literal matching,
-      put a single backslash before any [ ] \\ \$ * . ^ and enclose the entire
-      TERM in single quotes, or use double backslashes and extra shell-quoting.
+    [-]TERM...
+      Like above, but when preceded by a minus sign (i.e. -TERM), the selection
+      is inverted; i.e. all tasks that contain TERM(s) are hidden.
 
     DEST
       Destination file (no path, must be located in the todo.txt directory, with
@@ -271,10 +268,10 @@ actionsHelp()
     deduplicate
       Removes duplicate lines from todo.txt.
 
-    del NR [TERM]
-    rm NR [TERM]
+    del NR [TERM...]
+    rm NR [TERM...]
       Deletes the task on line NR in todo.txt.
-      If TERM specified, deletes only TERM from the task.
+      If TERM specified, deletes only TERM(s) from the task.
 
     depri NR [NR ...]
     dp NR [NR ...]
@@ -456,7 +453,7 @@ export -f readinput
 cleaninput()
 {
     # Parameters:    When $1 = "for sed", performs additional escaping for use
-    #                in sed substitution with "|" separators.
+    #                in sed substitution with "|" / the passed $2 separator.
     # Precondition:  $input contains text to be cleaned.
     # Postcondition: Modifies $input.
 
@@ -469,7 +466,8 @@ cleaninput()
         # the matched string; these must be escaped.
         # Backslashes must be escaped, too, and before the other stuff.
         input=${input//\\/\\\\}
-        input=${input//|/\\|}
+        local separator=${2:-|}
+        input=${input//$separator/\\$separator}
         input=${input//&/\\&}
     fi
 }
@@ -570,9 +568,9 @@ replaceOrPrepend()
     # Temporarily remove any existing first two fields, perform the change
     # (replace/prepend) and re-insert the existing fields again.
     input="${doneMarker}${field1}${field2}${input}"
-    cleaninput "for sed"
-    literalOriginalFirstTwoFields="$(echo "${originalField1}${originalField2}" | sed -e 's/[][\$*.^|]/\\&/g')"
-    sed -i.bak -e "$item s|^${doneMarker}${literalOriginalFirstTwoFields}||" -e "$item s|^.*|${input}${backref}|" "$TODO_FILE"
+    cleaninput "for sed" "$TODOTXT_SED_SEP"
+    literalOriginalFirstTwoFields="$(echo "${originalField1}${originalField2}" | sed -e 's/[][\$*.^'"$TODOTXT_SED_SEP"']/\\&/g')"
+    sed -i.bak -e "$item s${TODOTXT_SED_SEP}^${doneMarker}${literalOriginalFirstTwoFields}${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}" -e "$item s${TODOTXT_SED_SEP}^.*${TODOTXT_SED_SEP}${input}${backref}${TODOTXT_SED_SEP}" "$TODO_FILE"
     if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
         getNewtodo "$item"
         case "$action" in
@@ -682,6 +680,7 @@ TODOTXT_SIGIL_BEFORE_PATTERN=${TODOTXT_SIGIL_BEFORE_PATTERN:-}    # Allow any ot
 TODOTXT_SIGIL_VALID_PATTERN=${TODOTXT_SIGIL_VALID_PATTERN:-[^ ]{1,\}}    # Limit the valid characters (from the default any non-whitespace sequence) for +project and @context; example: [a-zA-Z]{3,} to only allow alphabetic ones that are at least three characters long.
 TODOTXT_SIGIL_AFTER_PATTERN=${TODOTXT_SIGIL_AFTER_PATTERN:-}    # Allow any other non-whitespace entity after +project and @context; should be an optional match; example: \){0,1} to allow (with the corresponding TODOTXT_SIGIL_BEFORE_PATTERN) enclosing in parentheses.
 TODOTXT_METADATA_VALID_PATTERN=${TODOTXT_METADATA_VALID_PATTERN:-[^:[:space:]]{1,\}:[^[:space:]]{0,\}}    # Limit the valid characters (from the default one or more non-whitespace characters which are not colons, single colon, non-whitespace characters) for key:value metadata; example: [a-z]:[^[:space:]]{0,\} to only single-letter lowercase keys.
+TODOTXT_SED_SEP=${TODOTXT_SED_SEP:-$'\037'} # Separator in sed substitutions that handle user input (i.e. TERM(s)). A control character as the separator means that nothing in it has to be escaped.
 
 # Default color map
 export NONE=''
@@ -861,9 +860,9 @@ _addto()
 
     if [[ "$TODOTXT_DATE_ON_ADD" -eq 1 ]]; then
         input=$(date "+$TODOTXT_DATE_FORMAT")
-        cleaninput "for sed"
+        cleaninput "for sed" "$TODOTXT_SED_SEP"
         # shellcheck disable=SC2001
-        newtodo=$(echo "$newtodo" | sed -e 's|^\(([A-Z]) \)\{0,1\}|\1'"$input |")
+        newtodo=$(echo "$newtodo" | sed -e "s${TODOTXT_SED_SEP}^\\(([A-Z]) \\)\\{0,1\\}${TODOTXT_SED_SEP}\1$input ${TODOTXT_SED_SEP}")
     fi
     if [[ -n "$TODOTXT_PRIORITY_ON_ADD" ]] && [[ "$newtodo" != \([A-Z]\)\ * ]]; then
         newtodo="(${TODOTXT_PRIORITY_ON_ADD}) $newtodo"
@@ -1292,9 +1291,9 @@ case $action in
         [$SENTENCE_DELIMITERS]*)  appendspace=;;
         *)                        appendspace=" ";;
     esac
-    cleaninput "for sed"
+    cleaninput "for sed" "$TODOTXT_SED_SEP"
 
-    if sed -i.bak "${item} s|^.*|&${appendspace}${input}|" "$TODO_FILE"; then
+    if sed -i.bak "${item} s${TODOTXT_SED_SEP}^.*${TODOTXT_SED_SEP}&${appendspace}${input}${TODOTXT_SED_SEP}" "$TODO_FILE"; then
         if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
             getNewtodo "$item"
             echo "$item $newtodo"
@@ -1321,12 +1320,12 @@ case $action in
     ;;
 
 "del" | "rm")
-    # replace deleted line with a blank line when TODOTXT_PRESERVE_LINE_NUMBERS is 1
-    errmsg="usage: $TODO_SH del NR [TERM]"
-    item=$2
+    errmsg="usage: $TODO_SH del NR [TERM...]"
+    shift
+    item=$1; shift
     getTodo "$item"
 
-    if [ -z "$3" ]; then
+    if [ -z "$*" ]; then
         if confirm "Delete '$todo'"; then
             if [ "$TODOTXT_PRESERVE_LINE_NUMBERS" = 0 ]; then
                 # delete line (changes line numbers)
@@ -1343,24 +1342,43 @@ case $action in
             die "TODO: No tasks were deleted."
         fi
     else
-        # TERM is a regular expression. A control character as the separator
-        # means that nothing in it has to be escaped.
-        sep=$'\037'
-        sed -i.bak \
-            -e "${item}s${sep}^\((.) \)\{0,1\} *$3 *${sep}\1${sep}g" \
-            -e "${item}s${sep} *$3 *\$${sep}${sep}g" \
-            -e "${item}s${sep}  *$3 *${sep} ${sep}g" \
-            -e "${item}s${sep} *$3  *${sep} ${sep}g" \
-            -e "${item}s${sep}$3${sep}${sep}g" \
-            "$TODO_FILE"
+        # TERM is a regular expression.
+        declare -a sedAllMatchedArgs=() sedArgs=()
+        terms='' termCount=0
+        for term
+        do
+            [ -n "$term" ] || die "$errmsg"
+            if [ $# -gt 1 ]; then
+                # If one TERM doesn't match, don't delete anything. Use a no-op substitution and
+                # the T command (emulated with t and labels for POSIX compatibility) to avoid
+                # escaping issues with TERM.
+                termCount=$((termCount + 1))
+                sedAllMatchedArgs+=(
+                    -e "${item}s${TODOTXT_SED_SEP}${term}${TODOTXT_SED_SEP}&${TODOTXT_SED_SEP}"
+                    -e "t matched${termCount}"
+                    -e b
+                    -e ":matched${termCount}"
+                )
+            fi
+
+            sedArgs+=(
+                -e "${item}s${TODOTXT_SED_SEP}^\((.) \)\{0,1\} *$term *${TODOTXT_SED_SEP}\1${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP} *$term *\$${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP}  *$term *${TODOTXT_SED_SEP} ${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP} *$term  *${TODOTXT_SED_SEP} ${TODOTXT_SED_SEP}g"
+                -e "${item}s${TODOTXT_SED_SEP}${term}${TODOTXT_SED_SEP}${TODOTXT_SED_SEP}g"
+            )
+            terms+="${terms:+ and }'${term}'"
+        done
+        sed -i.bak "${sedAllMatchedArgs[@]}" "${sedArgs[@]}" "$TODO_FILE"
         getNewtodo "$item"
         if [ "$todo" = "$newtodo" ]; then
             [ "$TODOTXT_VERBOSE" -gt 0 ] && echo "$item $todo"
-            die "TODO: '$3' not found; no removal done."
+            die "TODO: $terms not found; no removal done."
         fi
         if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
             echo "$item $todo"
-            echo "TODO: Removed '$3' from task."
+            echo "TODO: Removed $terms from task."
             echo "$item $newtodo"
         fi
     fi
@@ -1409,10 +1427,10 @@ case $action in
         # Check if this item has already been done
         if [ "${todo:0:2}" != "x " ]; then
             input=$(date "+$TODOTXT_DATE_FORMAT")
-            cleaninput "for sed"
+            cleaninput "for sed" "$TODOTXT_SED_SEP"
             # remove priority once item is done
             sed -i.bak "${item}s/^(.) //" "$TODO_FILE"
-            sed -i.bak "${item}s|^|x $input |" "$TODO_FILE"
+            sed -i.bak "${item}s${TODOTXT_SED_SEP}^${TODOTXT_SED_SEP}x $input ${TODOTXT_SED_SEP}" "$TODO_FILE"
             if [ "$TODOTXT_VERBOSE" -gt 0 ]; then
                 getNewtodo "$item"
                 echo "$item $newtodo"
