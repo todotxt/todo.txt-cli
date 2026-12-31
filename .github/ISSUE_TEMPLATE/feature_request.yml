@@ -39,3 +39,12 @@ body:
       Add any other context or screenshots about the feature request here.
   validations:
     required: false
+- type: textarea
+  attributes:
+    label: AI use
+    description: >
+      Please disclose use of AI; if this is an automatic submission by a bot: the human behind it, how (much) they supervise the bot, how they can be contacted, and their motivation
+    placeholder: |
+      ChatGPT was used to formulate the problem and proposed solution, but the alternatives considered and additional context were written by me.
+  validations:
+    required: false
